@@ -1,0 +1,1169 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Roomora — Apartment & Rent Management</title>
+  <style>
+    :root{
+      --navy:#0b1f3a;--navy-deep:#071426;--blue:#1d4ed8;--gold:#f59e0b;--gold-soft:#fef3c7;
+      --bg:#eef4fb;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#dbeafe;
+      --ok:#dcfce7;--okT:#166534;--warn:#fef3c7;--warnT:#92400e;
+      --err:#fee2e2;--errT:#991b1b;--info:#e0f2fe;--infoT:#075985
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+    .hidden{display:none!important}
+
+    /* ================= 3D FLIP-CARD AUTH (ROOMORA PALETTE) ================= */
+    .auth-shell{
+      min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding:24px;background:radial-gradient(circle at top right,var(--blue) 0%,var(--navy) 58%,var(--navy-deep) 100%)
+    }
+    .auth-brand{text-align:center;margin-bottom:22px;color:#fff}
+    .auth-brand h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:10px}
+    .auth-brand-dot{width:14px;height:14px;border-radius:4px;background:var(--gold);display:inline-block;box-shadow:0 0 0 3px rgba(245,158,11,.28)}
+    .auth-brand p{margin:4px 0 0;font-size:13px;color:#cbd5e1}
+
+    .wrapper{
+      --input-focus:var(--blue);
+      --font-color:var(--navy);
+      --font-color-sub:var(--muted);
+      --bg-color:#ffffff;
+      --main-color:var(--navy);
+      display:flex;flex-direction:column;align-items:center;width:100%;max-width:380px
+    }
+    .switch-bar{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;user-select:none}
+    .side-lbl{font-size:14px;font-weight:800;color:#94a3b8;cursor:pointer;transition:.2s;padding:4px 6px}
+    .side-lbl.active{color:#fff;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:5px}
+
+    .switch{position:relative;display:inline-block;width:54px;height:24px}
+    .toggle{opacity:0;width:0;height:0}
+    .slider{
+      box-sizing:border-box;border-radius:6px;border:2px solid var(--navy-deep);
+      box-shadow:3px 3px 0 var(--gold);position:absolute;cursor:pointer;inset:0;
+      background:#e2e8f0;transition:.3s
+    }
+    .slider:before{
+      box-sizing:border-box;position:absolute;content:"";height:22px;width:22px;
+      border:2px solid var(--navy-deep);border-radius:5px;left:-2px;bottom:1px;
+      background:#fff;box-shadow:0 2px 0 var(--navy-deep);transition:.3s
+    }
+    .toggle:checked + .slider{background:var(--gold)}
+    .toggle:checked + .slider:before{transform:translateX(32px)}
+
+    .flip-card__inner{
+      width:100%;min-height:430px;position:relative;background:transparent;
+      perspective:1000px;transition:transform .75s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d
+    }
+    .flip-card__inner.flipped{transform:rotateY(180deg)}
+
+    .flip-card__front,.flip-card__back{
+      width:100%;padding:26px 24px;position:absolute;top:0;left:0;
+      display:flex;flex-direction:column;justify-content:center;
+      -webkit-backface-visibility:hidden;backface-visibility:hidden;
+      background:var(--bg-color);gap:14px;border-radius:14px;
+      border:2px solid var(--navy-deep);box-shadow:6px 6px 0 var(--gold)
+    }
+    .flip-card__back{transform:rotateY(180deg)}
+
+    .title{margin:0 0 4px;font-size:24px;font-weight:900;text-align:center;color:var(--navy);letter-spacing:-.02em}
+    .subtitle{font-size:12px;color:var(--muted);text-align:center;margin-top:-10px;margin-bottom:4px}
+
+    .flip-card__form{display:flex;flex-direction:column;align-items:center;gap:13px;width:100%}
+    .flip-card__input{
+      width:100%;height:42px;border-radius:8px;border:2px solid var(--navy);
+      background:#f8fafc;box-shadow:3px 3px 0 var(--navy);
+      font-size:14px;font-weight:600;color:var(--ink);padding:6px 12px;outline:none;transition:.15s
+    }
+    .flip-card__input::placeholder{color:var(--muted);font-weight:500}
+    .flip-card__input:focus{border-color:var(--blue);background:#fff;box-shadow:3px 3px 0 var(--blue)}
+
+    .format-hint{
+      width:100%;background:var(--gold-soft);border:1.5px dashed var(--gold);
+      border-radius:8px;padding:8px 10px;font-size:11.5px;color:#78350f;text-align:left;line-height:1.4
+    }
+    .format-hint code{color:var(--navy);font-weight:800}
+
+    .flip-card__btn{
+      margin-top:6px;width:150px;height:42px;border-radius:8px;border:2px solid var(--navy);
+      background:var(--gold);box-shadow:4px 4px 0 var(--navy);
+      font-size:15px;font-weight:800;color:var(--navy);cursor:pointer;transition:.12s
+    }
+    .flip-card__btn:hover{filter:brightness(1.04)}
+    .flip-card__btn:active{box-shadow:0 0 0 var(--navy);transform:translate(3px,3px)}
+
+    .auth-err-box{
+      margin-top:16px;max-width:380px;width:100%;text-align:center;
+      color:#fecaca;font-size:13px;font-weight:600;min-height:20px
+    }
+
+    /* ================= MINIMIZABLE SIDEBAR & APP SHELL ================= */
+    .shell{display:flex;min-height:100vh}
+    .side{
+      width:248px;background:linear-gradient(180deg,var(--navy),var(--navy-deep));color:#fff;
+      padding:18px 12px;display:flex;flex-direction:column;gap:6px;
+      position:sticky;top:0;height:100vh;transition:width .22s ease;flex-shrink:0;overflow:hidden
+    }
+    .side.collapsed{width:74px;padding:18px 10px}
+    .brand{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      padding:6px 8px 14px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:6px
+    }
+    .brand-left{display:flex;align-items:center;gap:10px;overflow:hidden;white-space:nowrap}
+    .brand-dot{width:12px;height:12px;border-radius:4px;background:var(--gold);flex-shrink:0}
+    .side.collapsed .brand-text{display:none}
+    .side.collapsed .brand{justify-content:center;padding-left:0;padding-right:0}
+    .side.collapsed .brand-dot{display:none}
+
+    .side-toggle{
+      background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.15);
+      width:32px;height:32px;padding:0;border-radius:8px;display:grid;place-items:center;
+      font-size:15px;cursor:pointer;flex-shrink:0
+    }
+    .side-toggle:hover{background:var(--gold);color:var(--navy)}
+
+    .nav-btn{
+      display:flex;justify-content:space-between;align-items:center;gap:10px;
+      background:transparent;color:#cbd5e1;border:none;padding:11px 12px;border-radius:11px;
+      font-weight:600;cursor:pointer;text-align:left;transition:.15s;white-space:nowrap;width:100%
+    }
+    .nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+    .nav-btn.active{background:var(--gold);color:var(--navy)}
+    .nav-left{display:flex;align-items:center;gap:10px;overflow:hidden}
+    .nav-ico{width:20px;text-align:center;font-size:15px;flex-shrink:0}
+    .pill-count{background:rgba(255,255,255,.18);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
+    .nav-btn.active .pill-count{background:rgba(11,31,58,.18);color:var(--navy)}
+
+    .side.collapsed .nav-btn{justify-content:center;padding:11px 0;position:relative}
+    .side.collapsed .nav-lbl{display:none}
+    .side.collapsed .pill-count{
+      position:absolute;top:5px;right:6px;padding:1px 5px;font-size:9.5px;
+      background:var(--gold);color:var(--navy)
+    }
+    .side.collapsed .nav-btn.active .pill-count{background:var(--navy);color:#fff}
+    .side.collapsed #logoutBtn .nav-lbl{display:none}
+
+    /* ================= MAIN CONTENT ================= */
+    .main{flex:1;padding:24px 28px;max-width:1280px;min-width:0}
+    .topbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+    .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .stat .k{font-size:12px;color:var(--muted);font-weight:600}
+    .stat .v{font-size:24px;font-weight:800;margin-top:6px}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .stack{display:flex;flex-direction:column;gap:10px}
+    input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;font-size:14px;font-family:inherit;background:#fff}
+    .row input,.row select{width:auto;flex:1;min-width:110px}
+    button{padding:10px 14px;border-radius:10px;border:none;font-weight:700;font-size:14px;cursor:pointer;background:var(--navy);color:#fff;transition:.15s}
+    button:hover{filter:brightness(1.08)}
+    button:disabled{opacity:.55;cursor:not-allowed;filter:none}
+    button.gold{background:var(--gold);color:var(--navy)}
+    button.ghost{background:#e2e8f0;color:var(--ink)}
+    button.ok{background:#15803d;color:#fff}
+    button.danger{background:#dc2626;color:#fff}
+    button.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+
+    .picker-banner{background:linear-gradient(135deg,var(--navy),#1e3a8a);color:#fff;border-radius:14px;padding:16px 20px;margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+    .legend{display:flex;gap:14px;font-size:12px;font-weight:600}
+    .legend span{display:inline-flex;align-items:center;gap:6px}
+    .dot{width:12px;height:12px;border-radius:4px;display:inline-block}
+    .floor-row{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:12px;background:#f8fafc}
+    .floor-label{font-weight:800;font-size:13px;color:var(--navy);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+    .unit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+    .unit-tile{border:2px solid #cbd5e1;border-radius:12px;padding:12px;text-align:left;background:#fff;color:var(--ink);cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:4px}
+    .unit-tile.avail{border-color:#22c55e;background:#f0fdf4}
+    .unit-tile.avail:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(22,163,74,.18)}
+    .unit-tile.selected{border-color:var(--navy);background:var(--navy);color:#fff;box-shadow:0 8px 20px rgba(11,31,58,.28)}
+    .unit-tile.selected .u-sub,.unit-tile.selected .u-slot{color:#fde68a}
+    .unit-tile.taken{border-color:#e2e8f0;background:#f1f5f9;color:#94a3b8;cursor:not-allowed;opacity:.75}
+    .u-num{font-size:16px;font-weight:800}
+    .u-sub{font-size:12px;font-weight:600;color:#334155}
+    .u-slot{font-size:11px;font-weight:800;text-transform:uppercase}
+    .unit-tile.avail .u-slot{color:#15803d}
+    .unit-tile.taken .u-slot{color:#94a3b8}
+    .confirm-bar{background:#fefce8;border:1px solid #fde047;border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+
+    .mail-meta{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:13.5px}
+    .mail-meta strong{color:var(--muted)}
+
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:11px 10px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13.5px;vertical-align:middle}
+    th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+    .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800}
+    .PAID,.APPROVED,.AVAILABLE,.RESOLVED{background:var(--ok);color:var(--okT)}
+    .UNPAID,.PENDING,.PENDING_APPROVAL,.PENDING_CONFIRMATION,.OPEN{background:var(--warn);color:var(--warnT)}
+    .DISAPPROVED,.REJECTED{background:var(--err);color:var(--errT)}
+    .OCCUPIED,.RENTED,.CASH,.GCASH,.MAYA{background:var(--info);color:var(--infoT)}
+    .floor-subtotal td{background:#f8fafc;font-weight:700;color:var(--navy)}
+
+    .toast{position:fixed;right:20px;bottom:20px;max-width:360px;padding:13px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 12px 30px rgba(15,23,42,.22);z-index:99}
+    .toast.ok{background:var(--navy);color:#fff;border-left:5px solid var(--gold)}
+    .toast.err{background:#991b1b;color:#fff}
+    /* Centered & balanced main canvas when sidebar is minimized */
+.main {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 26px 32px;
+}
+
+/* Clean pill badge inside collapsed sidebar */
+.side.collapsed .pill-count {
+  top: 4px;
+  right: 4px;
+  padding: 1px 5px;
+  font-size: 9px;
+  line-height: 1.2;
+  border-radius: 999px;
+}
+
+/* Better breathing room inside cards & tables */
+.card {
+  width: 100%;
+  border-radius: 16px;
+  padding: 22px 24px;
+}
+
+th, td {
+  padding: 13px 14px;
+  white-space: nowrap;
+}
+
+td:nth-child(3), th:nth-child(3) {
+  white-space: normal;
+}
+
+@media (max-width: 900px) {
+  .main {
+    padding: 18px 16px;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <!-- 3D FLIP-CARD AUTH SCREEN -->
+  <div class="auth-shell" id="authScreen">
+    <div class="auth-brand">
+      <h1><span class="auth-brand-dot"></span>ROOMORA</h1>
+      <p>Apartment & Monthly Rent Portal</p>
+    </div>
+
+    <div class="wrapper">
+      <div class="switch-bar">
+        <span class="side-lbl active" id="lblLogin">Log in</span>
+        <label class="switch" title="Flip between Log in and Sign up">
+          <input type="checkbox" class="toggle" id="authFlipToggle">
+          <span class="slider"></span>
+        </label>
+        <span class="side-lbl" id="lblSignup">Sign up</span>
+      </div>
+
+      <div class="flip-card__inner" id="flipCardInner">
+        <!-- FRONT: LOG IN -->
+        <div class="flip-card__front">
+          <div class="title">Log in</div>
+          <div class="subtitle">Access your Roomora tenant or admin portal</div>
+          <form class="flip-card__form" id="loginForm">
+            <input class="flip-card__input" id="loginEmail" name="email" placeholder="Roomora Email (e.g. resma@roomora.ph)" type="email" required>
+            <input class="flip-card__input" id="loginPass" name="password" placeholder="Password" type="password" required>
+            <button class="flip-card__btn" type="submit">Let's go!</button>
+          </form>
+        </div>
+
+        <!-- BACK: SIGN UP -->
+        <div class="flip-card__back">
+          <div class="title">Sign up</div>
+          <form class="flip-card__form" id="signupForm" autocomplete="off">
+            <input class="flip-card__input" id="regName" name="tenant_fullname" placeholder="Full Name (e.g. Gelo Resma)" type="text" autocomplete="off" required>
+            <div class="format-hint">
+              Auto-username: <code>&lt;surname&gt;@roomora.ph</code> (updates once you pick a unit)
+            </div>
+            <input class="flip-card__input" id="regEmail" name="tenant_reg_email" placeholder="resma@roomora.ph" type="email" autocomplete="off" required>
+            <input class="flip-card__input" id="regPhone" name="tenant_phone" placeholder="Mobile Number" type="tel" autocomplete="off" required>
+            <input class="flip-card__input" id="regPass" name="tenant_new_pass" placeholder="Password (min. 6 chars)" type="password" minlength="6" autocomplete="new-password" required>
+            <button class="flip-card__btn" type="submit">Confirm!</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="auth-err-box" id="authErr"></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div class="shell hidden" id="appShell">
+    <aside class="side" id="appSidebar">
+      <div class="brand">
+        <div class="brand-left">
+          <span class="brand-dot"></span>
+          <strong class="brand-text">ROOMORA</strong>
+        </div>
+        <button type="button" class="side-toggle" id="toggleSidebarBtn" title="Minimize / Expand Sidebar">☰</button>
+      </div>
+
+      <button class="nav-btn active" data-tab="dash" title="Dashboard">
+        <span class="nav-left"><span class="nav-ico"></span><span class="nav-lbl">Dashboard</span></span>
+      </button>
+      <button class="nav-btn" data-tab="ann" title="Announcements">
+        <span class="nav-left"><span class="nav-ico"></span><span class="nav-lbl">Announcements</span></span>
+      </button>
+      <button class="nav-btn" data-tab="pay" title="Payments">
+        <span class="nav-left"><span class="nav-ico"></span><span class="nav-lbl">Payments</span></span>
+        <span class="pill-count" id="navDueCount">0</span>
+      </button>
+      <button class="nav-btn" data-tab="comp" title="Complaints">
+        <span class="nav-left"><span class="nav-ico"></span><span class="nav-lbl">Complaints</span></span>
+        <span class="pill-count" id="navCompCount">0</span>
+      </button>
+      <button class="nav-btn" data-tab="leave" title="Leave Requests">
+        <span class="nav-left"><span class="nav-ico"></span><span class="nav-lbl">Leave Requests</span></span>
+        <span class="pill-count" id="navLeaveCount">0</span>
+      </button>
+      <button class="nav-btn hidden" id="navUnits" data-tab="units" title="Units & Approvals">
+        <span class="nav-left"><span class="nav-ico"></span><span class="nav-lbl">Units & Approvals</span></span>
+        <span class="pill-count" id="navPendingUsers">0</span>
+      </button>
+
+      <div style="margin-top:auto">
+        <button class="danger sm" id="logoutBtn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px" title="Sign Out">
+          <span>⏻</span><span class="nav-lbl">Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2 id="pageTitle" style="margin:0">Dashboard</h2>
+          <div style="font-size:13px;color:var(--muted)">
+            <strong id="whoEmail" style="color:var(--navy)"></strong> · <span id="whoRole"></span>
+            <span id="whoUnitBadge" class="badge AVAILABLE hidden" style="margin-left:6px"></span>
+          </div>
+        </div>
+        <div class="row">
+          <button class="gold sm hidden" id="trigger15thBtn">Flag Monthly Bills</button>
+          <button class="ghost sm" id="refreshBtn">Refresh</button>
+        </div>
+      </div>
+
+      <section id="sec-dash">
+        <div class="card hidden" id="unitPickerCard">
+          <div class="picker-banner">
+            <div>
+              <h3 style="margin:0">Select Your Apartment Unit (1st – 4th Floor)</h3>
+              <div style="font-size:12.5px;opacity:.9;margin-top:3px">Click an available room below to reserve your slot and activate your official Roomora email.</div>
+            </div>
+            <div class="legend">
+              <span><i class="dot" style="background:#22c55e"></i> Available</span>
+              <span><i class="dot" style="background:#0b1f3a;border:1px solid #fff"></i> Selected</span>
+              <span><i class="dot" style="background:#cbd5e1"></i> Full</span>
+            </div>
+          </div>
+
+          <div id="floorMapContainer"></div>
+
+          <div class="confirm-bar" id="confirmUnitBar">
+            <div>
+              <div style="font-size:12px;color:var(--muted);font-weight:700">SELECTED UNIT & NEW USERNAME PREVIEW</div>
+              <div id="selectedUnitSummary" style="font-size:14px;font-weight:700;color:var(--navy);margin-top:2px">
+                Select an available unit above.
+              </div>
+            </div>
+            <div class="row">
+              <input id="pickStartDate" type="date" title="Move-in / Lease Start Date"/>
+              <button class="gold" id="confirmUnitBtn" disabled>Confirm Unit</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">Total Rent Bills</div><div class="v" id="sBills">0</div></div>
+          <div class="stat">
+            <div class="k">Unpaid / Pending Rent</div>
+            <div class="v" id="sUnpaid">₱0.00</div>
+          </div>
+          <div class="stat"><div class="k">Open Complaints</div><div class="v" id="sOpenComp">0</div></div>
+          <div class="stat"><div class="k">Pending Leave Requests</div><div class="v" id="sPendingLeave">0</div></div>
+        </div>
+
+        <div class="card hidden" id="adminFloorTenantsCard">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px">
+            <div>
+              <h3 style="margin:0">Active Tenants by Floor (1F – 4F)</h3>
+              <div style="font-size:12.5px;color:var(--muted)">Per-unit occupancy & Roomora usernames (rates are shown under Payments)</div>
+            </div>
+            <span class="badge OCCUPIED" id="adminTotalPaxBadge">0 active</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Floor</th>
+                  <th>Unit</th>
+                  <th>Tenant Username</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="adminFloorTenantsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Latest Announcements</h3>
+          <div id="dashAnnList" class="stack"></div>
+        </div>
+      </section>
+
+      <section id="sec-ann" class="hidden">
+        <div class="card hidden" id="annComposer">
+          <h3 style="margin-top:0">Post Announcement</h3>
+          <div class="row">
+            <select id="annCat">
+              <option value="GENERAL">General</option>
+              <option value="ROOM_NOTICE">Room Notice</option>
+            </select>
+            <select id="annUnitSelect" class="hidden"></select>
+            <input id="annDesc" placeholder="Announcement details..."/>
+            <button class="gold" id="postAnnBtn">Publish</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px">
+            <div class="row">
+              <button class="ghost sm" data-cat="ALL">All</button>
+              <button class="ghost sm" data-cat="GENERAL">General</button>
+              <button class="ghost sm" data-cat="ROOM_NOTICE">Room Notice</button>
+            </div>
+            <input id="annSearch" placeholder="Search announcements..." style="max-width:240px"/>
+          </div>
+          <table>
+            <thead><tr><th>Category</th><th>Details</th><th>Posted By</th><th>Action</th></tr></thead>
+            <tbody id="annBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="sec-pay" class="hidden">
+        <div id="billsByFloorContainer"></div>
+      </section>
+
+      <section id="sec-comp" class="hidden">
+        <div class="card" id="compFormCard">
+          <h3 style="margin-top:0">Compose Maintenance / Room Complaint</h3>
+          <div class="stack">
+            <div class="mail-meta"><strong>To:</strong><span>Admin / Landlord (admin@ams.local)</span></div>
+            <input id="compTitle" placeholder="Subject (e.g. Kitchen sink leak — Unit 101)"/>
+            <textarea id="compDesc" rows="3" placeholder="Describe exact location and urgency..."></textarea>
+            <button id="submitCompBtn" style="width:max-content">Send Complaint</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Complaints Queue</h3>
+          <table>
+            <thead><tr><th>Subject & Details</th><th>Tenant</th><th>Status</th><th>Admin Resolution</th><th>Action</th></tr></thead>
+            <tbody id="compBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="sec-leave" class="hidden">
+        <div class="card" id="leaveFormCard">
+          <h3 style="margin-top:0">Compose Move-Out / Leave Request</h3>
+          <div class="stack">
+            <div class="mail-meta"><strong>To:</strong><span>Admin / Landlord (admin@ams.local)</span></div>
+            <input id="leaveSubject" placeholder="Subject (e.g. Notice of Move-Out — Unit 101)"/>
+            <div class="row">
+              <label style="font-size:13px;font-weight:700;color:var(--muted)">Target Leave Date:</label>
+              <input id="leaveDate" type="date" required/>
+            </div>
+            <textarea id="leaveReason" rows="4" placeholder="Write your message / reason for leaving..."></textarea>
+            <button id="submitLeaveBtn" style="width:max-content">Send Leave Request</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Leave Requests Inbox</h3>
+          <table>
+            <thead><tr><th>#</th><th>From</th><th>Subject & Message</th><th>Target Date</th><th>Status</th><th>Admin Decision</th></tr></thead>
+            <tbody id="leaveBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="sec-units" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0">Pending Tenant Account Approvals</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Full Name</th>
+                <th>Default Username</th>
+                <th>Mobile</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="pendingUsersBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Add Apartment Unit (1st – 4th Floor)</h3>
+          <div class="stack">
+            <div class="row">
+              <select id="unitFloorSelect">
+                <option value="1">1st Floor</option>
+                <option value="2">2nd Floor</option>
+                <option value="3">3rd Floor</option>
+                <option value="4">4th Floor</option>
+              </select>
+              <select id="unitNumSelect"></select>
+            </div>
+            <div class="row">
+              <span style="font-weight:800;color:var(--navy)">₱</span>
+              <input id="unitRent" type="number" step="0.01" min="0" placeholder="Monthly Rent (e.g. 12000)"/>
+            </div>
+            <button id="addUnitBtn">Add Unit</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Units & Rent Directory</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Unit #</th><th>Monthly Rent</th><th>Occupancy</th><th>Action</th></tr></thead>
+            <tbody id="unitsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    let authHeader = null, currentPass = "", me = null, activeCat = "ALL", pickedUnit = null, latestAnns = [];
+    const NEW_TENANT_RATE = 3500;
+    const php = n => "₱" + Number(n || 0).toLocaleString("en-PH", {minimumFractionDigits:2, maximumFractionDigits:2});
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    const FLOOR_ROOMS = {
+      "1": [
+        {no:"101", label:"Unit 101 · 4-Pax"}, {no:"102", label:"Unit 102 · 4-Pax"}, {no:"103", label:"Unit 103 · 4-Pax"},
+        {no:"104", label:"Unit 104 · Studio"}, {no:"105", label:"Unit 105 · Studio"}, {no:"106", label:"Unit 106 · Studio"}
+      ],
+      "2": [
+        {no:"201", label:"Unit 201 · 4-Pax"}, {no:"202", label:"Unit 202 · 4-Pax"}, {no:"203", label:"Unit 203 · 4-Pax"},
+        {no:"204", label:"Unit 204 · Studio"}, {no:"205", label:"Unit 205 · Studio"}, {no:"206", label:"Unit 206 · Studio"}
+      ],
+      "3": [
+        {no:"301", label:"Unit 301 · 4-Pax"}, {no:"302", label:"Unit 302 · 4-Pax"}, {no:"303", label:"Unit 303 · 4-Pax"},
+        {no:"304", label:"Unit 304 · 2-BR"}, {no:"305", label:"Unit 305 · 2-BR"}, {no:"306", label:"Unit 306 · 2-BR"}
+      ],
+      "4": [
+        {no:"401", label:"Unit 401 · 4-Pax"}, {no:"402", label:"Unit 402 · 4-Pax"}, {no:"403", label:"Unit 403 · 4-Pax"},
+        {no:"404", label:"Unit 404 · 2-BR"}, {no:"405", label:"Unit 405 · 2-BR"}, {no:"406", label:"Unit 406 · 2-BR"}
+      ]
+    };
+
+    function syncUnitDropdown(){
+      const rooms = FLOOR_ROOMS[unitFloorSelect.value] || [];
+      unitNumSelect.innerHTML = rooms.map(r => `<option value="${r.no}">${r.label}</option>`).join("");
+    }
+    unitFloorSelect.onchange = syncUnitDropdown;
+    syncUnitDropdown();
+
+    function toast(msg, isErr=false){
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast " + (isErr ? "err" : "ok");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add("hidden"), 3600);
+    }
+
+    async function api(url, opts={}){
+      const res = await fetch(url, {
+        ...opts,
+        headers: {
+          ...(authHeader ? {Authorization: authHeader} : {}),
+          ...(opts.body ? {"Content-Type":"application/json"} : {}),
+          ...(opts.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if(!res.ok) throw new Error(data.detail || data.message || data.error || ("HTTP " + res.status));
+      return data;
+    }
+
+    // SIDEBAR MINIMIZE / EXPAND
+    function applySidebarState(collapsed){
+      appSidebar.classList.toggle("collapsed", collapsed);
+      toggleSidebarBtn.textContent = collapsed ? "»" : "☰";
+      localStorage.setItem("roomora_side_collapsed", collapsed ? "1" : "0");
+    }
+    applySidebarState(localStorage.getItem("roomora_side_collapsed") === "1");
+    toggleSidebarBtn.onclick = () => applySidebarState(!appSidebar.classList.contains("collapsed"));
+
+    // 3D FLIP-CARD AUTH TOGGLE
+    function setAuthFlip(isSignup){
+      authFlipToggle.checked = isSignup;
+      flipCardInner.classList.toggle("flipped", isSignup);
+      lblLogin.classList.toggle("active", !isSignup);
+      lblSignup.classList.toggle("active", isSignup);
+      authErr.textContent = "";
+    }
+    authFlipToggle.onchange = () => setAuthFlip(authFlipToggle.checked);
+    lblLogin.onclick = () => setAuthFlip(false);
+    lblSignup.onclick = () => setAuthFlip(true);
+
+    function setTab(tab){
+      document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      ["dash","ann","pay","comp","leave","units"].forEach(s =>
+        document.getElementById("sec-" + s).classList.toggle("hidden", s !== tab)
+      );
+      const titles = {dash:"Dashboard",ann:"Announcements",pay:"Payments",comp:"Complaints",leave:"Leave Requests",units:"Units & Approvals"};
+      pageTitle.textContent = titles[tab] || "Roomora";
+    }
+
+    function inferFloor(unitNumber){
+      const digits = String(unitNumber || "").replace(/[^0-9]/g, "");
+      return digits ? digits[0] : "1";
+    }
+
+    function updateAnnComposerState(){
+      const isRoomNotice = annCat.value === "ROOM_NOTICE";
+      annUnitSelect.classList.toggle("hidden", !isRoomNotice);
+      postAnnBtn.disabled = isRoomNotice && !annUnitSelect.value;
+    }
+
+    function syncOccupiedAnnUnits(units = [], leases = []){
+      const tenantsByUnit = new Map();
+      (leases || []).forEach(l => {
+        if (l && (l.active === undefined || l.active === true)) {
+          const uNo = String(l.unitNumber ?? l.unit?.unitNumber ?? "").trim();
+          const email = l.tenantEmail ?? l.tenant?.email ?? "";
+          if (!uNo) return;
+          if (!tenantsByUnit.has(uNo)) tenantsByUnit.set(uNo, []);
+          if (email) tenantsByUnit.get(uNo).push(email);
+        }
+      });
+
+      (units || []).forEach(u => {
+        const uNo = String(u.unitNumber || "").trim();
+        if ((u.status === "OCCUPIED" || Number(u.remainingSlots ?? 1) === 0) && uNo && !tenantsByUnit.has(uNo)) {
+          tenantsByUnit.set(uNo, []);
+        }
+      });
+
+      const occupied = [...tenantsByUnit.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+      annUnitSelect.innerHTML = occupied.length
+        ? occupied.map(([uNo, emails]) => `<option value="${esc(uNo)}">Unit ${esc(uNo)}${esc(emails.length ? ` (${emails.join(", ")})` : " (Occupied)")}</option>`).join("")
+        : `<option value="">No occupied units yet</option>`;
+
+      updateAnnComposerState();
+    }
+
+    function renderAdminFloorTenants(units = [], leases = [], bills = []){
+      const floorNames = {"1":"1st Floor","2":"2nd Floor","3":"3rd Floor","4":"4th Floor"};
+      const activeLeases = Array.isArray(leases) ? leases.filter(l => l && (l.active === undefined || l.active === true)) : [];
+      const unitMap = new Map((units || []).map(u => [String(u.unitNumber), u]));
+
+      let entries = activeLeases.map(l => {
+        const unitNum = String(l.unitNumber ?? l.unit?.unitNumber ?? "");
+        const u = unitMap.get(unitNum);
+        return {
+          floor: String(l.floor ?? u?.floor ?? inferFloor(unitNum)),
+          unitNumber: unitNum || "—",
+          tenantEmail: l.tenantEmail ?? l.tenant?.email ?? "—",
+          status: "OCCUPIED"
+        };
+      });
+
+      if(!entries.length){
+        entries = (units || [])
+          .filter(u => u.status === "OCCUPIED" || Number(u.remainingSlots ?? 1) === 0)
+          .map(u => {
+            const billMatch = (bills || []).find(b => String(b.unitNumber) === String(u.unitNumber));
+            return {
+              floor: String(u.floor ?? inferFloor(u.unitNumber)),
+              unitNumber: String(u.unitNumber),
+              tenantEmail: billMatch?.tenantEmail || "—",
+              status: "OCCUPIED"
+            };
+          });
+      }
+
+      adminFloorTenantsBody.innerHTML = ["1","2","3","4"].map(fl => {
+        const flEntries = entries.filter(e => String(e.floor) === fl);
+        const header = `<tr class="floor-subtotal"><td colspan="4">${floorNames[fl]} (${flEntries.length} active)</td></tr>`;
+        if(!flEntries.length){
+          return header + `<tr><td><strong>${fl}F</strong></td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">No active tenant</td><td><span class="badge AVAILABLE">VACANT</span></td></tr>`;
+        }
+        return header + flEntries.map(item => `
+          <tr>
+            <td><strong>${fl}F</strong></td>
+            <td><strong>Unit ${esc(item.unitNumber)}</strong></td>
+            <td style="color:#1d4ed8;font-weight:600">${esc(item.tenantEmail)}</td>
+            <td><span class="badge OCCUPIED">${esc(item.status)}</span></td>
+          </tr>`).join("");
+      }).join("");
+
+      adminTotalPaxBadge.textContent = `${entries.length} active`;
+    }
+
+    function renderFloorMap(catalog){
+      const floorNames = {"1":"1st Floor","2":"2nd Floor","3":"3rd Floor","4":"4th Floor"};
+      const baseUser = me.email.split("@")[0];
+
+      floorMapContainer.innerHTML = ["1","2","3","4"].map(fl => {
+        const list = catalog.filter(u => String(u.floor || inferFloor(u.unitNumber)) === fl);
+        const inner = !list.length
+          ? `<div style="font-size:12.5px;color:var(--muted)">No units posted on ${floorNames[fl]} yet.</div>`
+          : `<div class="unit-grid">` + list.map(u => {
+              const rem = Number(u.remainingSlots ?? (u.status === "AVAILABLE" ? 1 : 0));
+              const max = Number(u.maxSlots ?? 1);
+              const avail = rem > 0;
+              const isSel = pickedUnit && pickedUnit.id === u.id;
+              const cls = isSel ? "selected" : (avail ? "avail" : "taken");
+              const rType = u.roomType || "Apartment Unit";
+              const rate = Number(u.monthlyRent || NEW_TENANT_RATE);
+              return `
+                <button type="button" class="unit-tile ${cls}" data-pick-unit="${u.id}" ${avail ? "" : "disabled"}>
+                  <span class="u-num">Unit ${esc(u.unitNumber)}</span>
+                  <span class="u-sub">${esc(rType)} · ${php(rate)}/mo</span>
+                  <span class="u-slot">${avail ? (isSel ? "Selected" : `${rem}/${max} Slots Left`) : "Full (0 Left)"}</span>
+                </button>`;
+            }).join("") + `</div>`;
+        return `<div class="floor-row"><div class="floor-label">${floorNames[fl]}</div>${inner}</div>`;
+      }).join("");
+
+      pickStartDate.value = pickStartDate.value || new Date().toISOString().slice(0, 10);
+
+      if(pickedUnit){
+        const fl = pickedUnit.floor || inferFloor(pickedUnit.unitNumber);
+        const cleanUnit = String(pickedUnit.unitNumber).replace(/[^0-9]/g, "");
+        const previewEmail = `f${fl}-u${cleanUnit}.${baseUser}@roomora.ph`;
+        selectedUnitSummary.innerHTML = `Floor ${esc(fl)} · Unit ${esc(pickedUnit.unitNumber)} → <span style="color:#1d4ed8">${esc(previewEmail)}</span>`;
+        confirmUnitBtn.disabled = false;
+      } else {
+        selectedUnitSummary.textContent = "Select an available unit above.";
+        confirmUnitBtn.disabled = true;
+      }
+    }
+
+    function renderBillsByFloor(bills){
+      const floorNames = {"1":"1st Floor","2":"2nd Floor","3":"3rd Floor","4":"4th Floor"};
+      const sorted = [...bills].sort((a, b) => (Date.parse(b.dueDate || 0) || 0) - (Date.parse(a.dueDate || 0) || 0) || (Number(b.id) - Number(a.id)));
+
+      const buildRow = (b, idx) => {
+        const method = b.paymentMethod ? `<span class="badge ${esc(b.paymentMethod)}">${esc(b.paymentMethod)}</span>` : "—";
+        let action = "—";
+        if(!me.isAdmin && b.status === "UNPAID"){
+          action = `
+            <div class="row">
+              <select class="pay-method" data-bill-method="${b.id}">
+                <option value="CASH">Cash</option>
+                <option value="GCASH">GCash</option>
+                <option value="MAYA">Maya</option>
+              </select>
+              <button class="ok sm" data-submit-pay="${b.id}">Submit Payment</button>
+            </div>`;
+        } else if(me.isAdmin && b.status === "PENDING_CONFIRMATION"){
+          action = `
+            <div class="row">
+              <button class="ok sm" data-verify-pay="${b.id}" data-decision="APPROVED">Confirm Paid</button>
+              <button class="danger sm" data-verify-pay="${b.id}" data-decision="REJECTED">Reject</button>
+            </div>`;
+        }
+        return `
+          <tr>
+            <td>BILL-${String(idx + 1).padStart(2, "0")}</td>
+            <td>Unit ${esc(b.unitNumber)}</td>
+            <td>${esc(b.tenantEmail)}</td>
+            <td><strong>${php(b.amount)}</strong> <span style="font-size:11px;color:var(--muted)">(each)</span></td>
+            <td>${method}</td>
+            <td>${esc(b.dueDate)}</td>
+            <td><span class="badge ${esc(b.status)}">${esc(b.status)}</span></td>
+            <td>${action}</td>
+          </tr>`;
+      };
+
+      if(!me.isAdmin){
+        const rows = sorted.map((b, i) => buildRow(b, i)).join("")
+          || `<tr><td colspan="8" style="color:var(--muted)">No bills flagged yet. Wait for admin monthly billing.</td></tr>`;
+        billsByFloorContainer.innerHTML = `
+          <div class="card">
+            <h3 style="margin-top:0">My Bills</h3>
+            <table>
+              <thead><tr><th>Bill</th><th>Unit</th><th>Tenant</th><th>Amount</th><th>Method</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      billsByFloorContainer.innerHTML = ["1","2","3","4"].map(fl => {
+        const list = sorted.filter(b => String(b.floor || inferFloor(b.unitNumber)) === fl).slice(0, 5);
+        const rows = list.map((b, i) => buildRow(b, i)).join("")
+          || `<tr><td colspan="8" style="color:var(--muted)">No bills on ${floorNames[fl]}.</td></tr>`;
+        return `
+          <div class="card">
+            <h3 style="margin-top:0">${floorNames[fl]} Payments</h3>
+            <table>
+              <thead><tr><th>Bill</th><th>Unit</th><th>Tenant</th><th>Amount</th><th>Method</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+      }).join("");
+    }
+
+    function renderAnnouncements(anns){
+      const q = (annSearch.value || "").trim().toLowerCase();
+      const filtered = (anns || []).filter(a =>
+        !q ||
+        (a.description || "").toLowerCase().includes(q) ||
+        (a.category || "").toLowerCase().includes(q) ||
+        (a.targetUnit || "").toLowerCase().includes(q)
+      );
+      const unitTag = a => a.targetUnit ? ` <span class="badge OCCUPIED">Unit ${esc(a.targetUnit)}</span>` : "";
+
+      dashAnnList.innerHTML = filtered.slice(0, 4).map(a =>
+        `<div style="padding:10px;border:1px solid var(--line);border-radius:10px"><span class="badge RENTED">${esc(a.category)}</span>${unitTag(a)}<div style="margin-top:6px">${esc(a.description)}</div></div>`
+      ).join("") || `<div style="color:var(--muted)">No announcements yet.</div>`;
+
+      annBody.innerHTML = filtered.map(a => `
+        <tr>
+          <td><span class="badge RENTED">${esc(a.category)}</span>${unitTag(a)}</td>
+          <td>${esc(a.description)}</td>
+          <td>${esc(a.postedBy)}</td>
+          <td>${me.isAdmin ? `<button class="danger sm" data-del-ann="${a.id}">Delete</button>` : "—"}</td>
+        </tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted)">No matching announcements.</td></tr>`;
+    }
+
+    function renderComplaints(comps){
+      compBody.innerHTML = (comps || []).map(c => {
+        const st = c.status || "OPEN";
+        return `
+          <tr>
+            <td><strong>${esc(c.title)}</strong><div style="color:var(--muted);font-size:12.5px">${esc(c.description)}</div></td>
+            <td>${esc(c.tenantEmail)}</td>
+            <td><span class="badge ${esc(st)}">${esc(st)}</span></td>
+            <td>${esc(c.adminNote || "—")}</td>
+            <td>${me.isAdmin && st !== "RESOLVED" ? `<button class="ok sm" data-resolve="${c.id}">Mark Resolved</button>` : "—"}</td>
+          </tr>`;
+      }).join("") || `<tr><td colspan="5" style="color:var(--muted)">No complaints recorded.</td></tr>`;
+    }
+
+    function renderLeaveRequests(leaves){
+      leaveBody.innerHTML = (leaves || []).map(l => `
+        <tr>
+          <td>#${l.id}</td>
+          <td>${esc(l.tenantEmail)}</td>
+          <td><strong>${esc(l.subject || "Move-Out Request")}</strong><div style="color:var(--muted);font-size:12.5px">${esc(l.reason)}</div></td>
+          <td>${esc(l.targetLeaveDate)}</td>
+          <td><span class="badge ${esc(l.status)}">${esc(l.status)}</span></td>
+          <td>${me.isAdmin && l.status === "PENDING"
+            ? `<div class="row"><button class="ok sm" data-leave="${l.id}" data-status="APPROVED">Accept</button><button class="danger sm" data-leave="${l.id}" data-status="DISAPPROVED">Decline</button></div>`
+            : "—"}</td>
+        </tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted)">No leave requests.</td></tr>`;
+    }
+
+    function renderAdminPanels(units, pendingUsers, leases, bills){
+      renderAdminFloorTenants(units, leases, bills);
+      syncOccupiedAnnUnits(units, leases);
+
+      navPendingUsers.textContent = pendingUsers.length;
+      pendingUsersBody.innerHTML = pendingUsers.map(u => `
+        <tr>
+          <td><strong>${esc(u.fullName || "—")}</strong></td>
+          <td style="color:#1d4ed8;font-weight:600">${esc(u.email)}</td>
+          <td>${esc(u.phone || "—")}</td>
+          <td>
+            <div class="row">
+              <button class="ok sm" data-decide-user="${u.id}" data-decision="APPROVED">Approve</button>
+              <button class="danger sm" data-decide-user="${u.id}" data-decision="REJECTED">Reject</button>
+            </div>
+          </td>
+        </tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted)">No pending tenant approvals.</td></tr>`;
+
+      unitsBody.innerHTML = units.map(u => `
+        <tr>
+          <td>${u.id}</td>
+          <td><strong>Unit ${esc(u.unitNumber)}</strong></td>
+          <td>${php(u.monthlyRent)}</td>
+          <td><span class="badge ${esc(u.status)}">${esc(u.status)}</span></td>
+          <td><button class="danger sm" data-del-unit="${u.id}">Remove</button></td>
+        </tr>`).join("");
+    }
+
+    async function loadApp(){
+      me = await api("/api/me");
+      whoEmail.textContent = me.email;
+      whoRole.textContent = me.isAdmin ? "Admin / Landlord" : "Tenant";
+
+      const showUnitBadge = !me.isAdmin && me.unitNumber;
+      whoUnitBadge.classList.toggle("hidden", !showUnitBadge);
+      if(showUnitBadge) whoUnitBadge.textContent = `Floor ${me.floor || inferFloor(me.unitNumber)} · Unit ${me.unitNumber}`;
+
+      [navUnits, annComposer, trigger15thBtn, adminFloorTenantsCard].forEach(el => el.classList.toggle("hidden", !me.isAdmin));
+      [compFormCard, leaveFormCard].forEach(el => el.classList.toggle("hidden", me.isAdmin));
+
+      const needsUnit = !me.isAdmin && !me.hasUnit;
+      unitPickerCard.classList.toggle("hidden", !needsUnit);
+      if(needsUnit){
+        window.__catalog = await api("/api/units/catalog");
+        renderFloorMap(window.__catalog);
+      }
+
+      const [bills, anns, comps, leaves] = await Promise.all([
+        api(me.isAdmin ? "/api/bills" : "/api/bills/my"),
+        api("/api/announcements?category=" + encodeURIComponent(activeCat)),
+        api("/api/complaints"),
+        api("/api/leave-requests")
+      ]);
+      latestAnns = anns;
+
+      const unpaidBills = bills.filter(b => b.status !== "PAID");
+      const openComps = comps.filter(c => (c.status || "OPEN") !== "RESOLVED");
+      const pendingLeaves = leaves.filter(l => l.status === "PENDING");
+
+      sBills.textContent = bills.length;
+      sUnpaid.textContent = php(unpaidBills.reduce((sum, b) => sum + Number(b.amount), 0));
+      sOpenComp.textContent = openComps.length;
+      sPendingLeave.textContent = pendingLeaves.length;
+      navDueCount.textContent = unpaidBills.length;
+      navCompCount.textContent = openComps.length;
+      navLeaveCount.textContent = pendingLeaves.length;
+
+      renderBillsByFloor(bills);
+      renderAnnouncements(anns);
+      renderComplaints(comps);
+      renderLeaveRequests(leaves);
+
+      if(me.isAdmin){
+        const [units, pendingUsers, leases] = await Promise.all([
+          api("/api/admin/units"),
+          api("/api/admin/users/pending").catch(() => []),
+          api("/api/admin/leases/active").catch(() => [])
+        ]);
+        renderAdminPanels(units, pendingUsers, leases, bills);
+      }
+    }
+
+    // AUTH & NAV EVENTS
+    regName.oninput = () => {
+      const parts = regName.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const last = (parts[parts.length - 1] || "").replace(/[^a-z0-9]/g, "");
+      if(last) regEmail.value = `${last}@roomora.ph`;
+    };
+
+    loginForm.onsubmit = async e => {
+      e.preventDefault(); authErr.textContent = "";
+      currentPass = loginPass.value;
+      authHeader = "Basic " + btoa(loginEmail.value.trim() + ":" + currentPass);
+      try {
+        await loadApp();
+        authScreen.classList.add("hidden"); appShell.classList.remove("hidden");
+        setTab("dash"); toast("Signed in successfully.");
+      } catch (err) {
+        authHeader = null; authErr.textContent = err.message || "Invalid username or password.";
+      }
+    };
+
+    signupForm.onsubmit = async e => {
+      e.preventDefault(); authErr.textContent = "";
+      try {
+        const res = await api("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            fullName: regName.value.trim(),
+            email: regEmail.value.trim(),
+            phone: regPhone.value.trim(),
+            password: regPass.value
+          })
+        });
+        toast("Registered! Wait for admin approval before selecting a unit.");
+        loginEmail.value = res.email || regEmail.value.trim();
+        loginPass.value = "";
+        setAuthFlip(false);
+      } catch (err) {
+        authErr.textContent = err.message;
+      }
+    };
+
+    logoutBtn.onclick = () => { authHeader = null; currentPass = ""; pickedUnit = null; appShell.classList.add("hidden"); authScreen.classList.remove("hidden"); setAuthFlip(false); };
+    refreshBtn.onclick = async () => { try { await loadApp(); toast("Refreshed."); } catch(e){ toast(e.message, true); } };
+    document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+    // UNIT PICKER & BILLS EVENTS
+    floorMapContainer.onclick = e => {
+      const btn = e.target.closest("[data-pick-unit]");
+      if(!btn || !window.__catalog) return;
+      pickedUnit = window.__catalog.find(u => u.id === Number(btn.dataset.pickUnit)) || null;
+      renderFloorMap(window.__catalog);
+    };
+
+    confirmUnitBtn.onclick = async () => {
+      if(!pickedUnit) return;
+      try {
+        const res = await api("/api/tenant/select-unit", {
+          method: "POST",
+          body: JSON.stringify({ unitId: pickedUnit.id, startDate: pickStartDate.value })
+        });
+        authHeader = "Basic " + btoa(res.newEmail + ":" + currentPass);
+        pickedUnit = null;
+        toast(`Unit ${res.unitNumber} reserved! New username: ${res.newEmail}`);
+        await loadApp();
+      } catch(err){ toast(err.message, true); }
+    };
+
+    billsByFloorContainer.onclick = async e => {
+      const payBtn = e.target.closest("[data-submit-pay]");
+      if(payBtn){
+        const id = payBtn.dataset.submitPay;
+        const sel = billsByFloorContainer.querySelector(`[data-bill-method="${id}"]`);
+        const paymentMethod = sel ? sel.value : "CASH";
+        try {
+          await api(`/api/bills/${id}/pay`, { method: "POST", body: JSON.stringify({ paymentMethod }) });
+          toast(`Payment submitted via ${paymentMethod}. Waiting for admin confirmation.`);
+          await loadApp();
+        } catch(err){ toast(err.message, true); }
+        return;
+      }
+
+      const verBtn = e.target.closest("[data-verify-pay]");
+      if(verBtn){
+        const id = verBtn.dataset.verifyPay;
+        const decision = verBtn.dataset.decision;
+        try {
+          await api(`/api/admin/bills/${id}/verify`, { method: "PATCH", body: JSON.stringify({ decision }) });
+          toast(`Payment ${decision.toLowerCase()}.`);
+          await loadApp();
+        } catch(err){ toast(err.message, true); }
+      }
+    };
+
+    trigger15thBtn.onclick = async () => {
+      try { await api("/api/bills/admin/flag-15th", {method:"POST"}); toast("Monthly rent bills flagged."); await loadApp(); }
+      catch(e){ toast(e.message, true); }
+    };
+
+    // ANNOUNCEMENTS EVENTS
+    annCat.onchange = updateAnnComposerState;
+    document.querySelectorAll("[data-cat]").forEach(b => b.onclick = async () => { activeCat = b.dataset.cat; await loadApp(); });
+    annSearch.oninput = () => renderAnnouncements(latestAnns);
+
+    postAnnBtn.onclick = async () => {
+      try {
+        const isRoomNotice = annCat.value === "ROOM_NOTICE";
+        await api("/api/admin/announcements", {
+          method: "POST",
+          body: JSON.stringify({
+            category: annCat.value,
+            targetUnit: isRoomNotice ? annUnitSelect.value : null,
+            description: annDesc.value.trim()
+          })
+        });
+        annDesc.value = "";
+        toast("Announcement published.");
+        await loadApp();
+      } catch(e){ toast(e.message, true); }
+    };
+
+    annBody.onclick = async e => {
+      const b = e.target.closest("[data-del-ann]"); if(!b) return;
+      try { await api("/api/admin/announcements/" + b.dataset.delAnn, {method:"DELETE"}); toast("Deleted."); await loadApp(); }
+      catch(err){ toast(err.message, true); }
+    };
+
+    // COMPLAINTS & LEAVE EVENTS
+    submitCompBtn.onclick = async () => {
+      try {
+        await api("/api/complaints", {
+          method: "POST",
+          body: JSON.stringify({
+            subject: compTitle.value.trim(),
+            title: compTitle.value.trim(),
+            description: compDesc.value.trim()
+          })
+        });
+        compTitle.value = ""; compDesc.value = ""; toast("Complaint sent to admin."); await loadApp();
+      } catch(e){ toast(e.message, true); }
+    };
+
+    compBody.onclick = async e => {
+      const b = e.target.closest("[data-resolve]"); if(!b) return;
+      const note = prompt("Resolution note:", "Resolved by admin");
+      if(note === null) return;
+      try {
+        await api("/api/admin/complaints/" + b.dataset.resolve + "/resolve", {method:"PATCH", body:JSON.stringify({adminNote: note})});
+        toast("Complaint marked as RESOLVED."); await loadApp();
+      } catch(err){ toast(err.message, true); }
+    };
+
+    submitLeaveBtn.onclick = async () => {
+      try {
+        await api("/api/leave-requests", {
+          method: "POST",
+          body: JSON.stringify({
+            subject: leaveSubject.value.trim(),
+            targetLeaveDate: leaveDate.value,
+            reason: leaveReason.value.trim()
+          })
+        });
+        leaveSubject.value = ""; leaveDate.value = ""; leaveReason.value = "";
+        toast("Leave request sent to admin.");
+        await loadApp();
+      } catch(e){ toast(e.message, true); }
+    };
+
+    leaveBody.onclick = async e => {
+      const b = e.target.closest("[data-leave]"); if(!b) return;
+      try {
+        await api("/api/admin/leave-requests/" + b.dataset.leave, {method:"PATCH", body:JSON.stringify({status:b.dataset.status})});
+        toast("Leave request " + b.dataset.status.toLowerCase() + "."); await loadApp();
+      } catch(err){ toast(err.message, true); }
+    };
+
+    // ADMIN UNITS & APPROVALS EVENTS
+    pendingUsersBody.onclick = async e => {
+      const btn = e.target.closest("[data-decide-user]");
+      if(!btn) return;
+      try {
+        await api("/api/admin/users/" + btn.dataset.decideUser + "/decide", {
+          method: "PATCH",
+          body: JSON.stringify({ decision: btn.dataset.decision })
+        });
+        toast("Tenant " + btn.dataset.decision.toLowerCase() + ".");
+        await loadApp();
+      } catch(err){ toast(err.message, true); }
+    };
+
+    addUnitBtn.onclick = async () => {
+      try {
+        await api("/api/admin/units", {
+          method: "POST",
+          body: JSON.stringify({ unitNumber: unitNumSelect.value, monthlyRent: Number(unitRent.value) })
+        });
+        unitRent.value = "";
+        toast(`Unit ${unitNumSelect.value} added.`);
+        await loadApp();
+      } catch(err){ toast(err.message, true); }
+    };
+
+    unitsBody.onclick = async e => {
+      const btn = e.target.closest("[data-del-unit]");
+      if(!btn) return;
+      try {
+        await api("/api/admin/units/" + btn.dataset.delUnit, { method: "DELETE" });
+        toast("Unit removed.");
+        await loadApp();
+      } catch(err){ toast(err.message, true); }
+    };
+  </script>
+</body>
+</html>
