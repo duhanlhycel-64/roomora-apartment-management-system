@@ -4,13 +4,17 @@ import com.duhan.ams.model.Bill;
 import com.duhan.ams.model.Lease;
 import com.duhan.ams.repository.BillRepository;
 import com.duhan.ams.repository.LeaseRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.format.TextStyle;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -28,41 +32,50 @@ public class BillingFlagScheduler {
     // Runs at 00:05 every 15th day of the month (Asia/Manila)
     @Scheduled(cron = "0 5 0 15 * *", zone = "Asia/Manila")
     public void flagMonthlyBillsOn15th() {
-        runFlagNow();
+        try {
+            runFlagNow();
+        } catch (ResponseStatusException ignored) {
+            // Already flagged for this month
+        }
     }
 
     public int runFlagNow() {
         LocalDate targetDue = LocalDate.now().withDayOfMonth(15);
 
-        // I-group ang active leases ayon sa unit id para makuha ang eksaktong pax per unit
         List<Lease> activeLeases = leaseRepository.findAll().stream()
                 .filter(Lease::isActive)
                 .toList();
+
+        if (activeLeases.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No active tenants to flag.");
+        }
+
+        List<Bill> existingBills = billRepository.findAll();
+
+        // Guard: check kung lahat ng active leases ay may bill na ngayong buwan (PAID man o UNPAID)
+        boolean allFlaggedThisMonth = activeLeases.stream().allMatch(lease ->
+                existingBills.stream().anyMatch(b ->
+                        b.getLease() != null
+                                && Objects.equals(b.getLease().getId(), lease.getId())
+                                && Objects.equals(b.getDueDate(), targetDue)
+                )
+        );
+
+        if (allFlaggedThisMonth) {
+            String monthLabel = targetDue.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + " " + targetDue.getYear();
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Monthly bills for " + monthLabel + " are already flagged (1 flag per month limit)."
+            );
+        }
 
         Map<Long, List<Lease>> activeByUnitId = activeLeases.stream()
                 .filter(l -> l.getUnit() != null && l.getUnit().getId() != null)
                 .collect(Collectors.groupingBy(l -> l.getUnit().getId()));
 
-        List<Bill> existingBills = billRepository.findAll();
         int count = 0;
 
-        // 1. I-update ang existing UNPAID bills (amount + dueDate)
-        for (Bill b : existingBills) {
-            if ("UNPAID".equalsIgnoreCase(b.getStatus())) {
-                Lease lease = b.getLease();
-                if (lease != null && lease.getUnit() != null) {
-                    Long unitId = lease.getUnit().getId();
-                    String unitNumber = lease.getUnit().getUnitNumber();
-                    List<Lease> unitLeases = activeByUnitId.getOrDefault(unitId, List.of(lease));
-                    b.setAmount(computeBillAmount(unitNumber, unitLeases));
-                }
-                b.setDueDate(targetDue);
-                billRepository.save(b);
-                count++;
-            }
-        }
-
-        // 2. Gumawa ng bagong UNPAID bill para sa active leases na wala pang bill sa targetDue
+        // Gumawa lang ng bagong UNPAID bill para sa active leases na hindi pa na-flag ngayong buwan
         for (Lease lease : activeLeases) {
             if (lease.getId() == null || lease.getUnit() == null) continue;
             boolean alreadyExists = existingBills.stream().anyMatch(b ->

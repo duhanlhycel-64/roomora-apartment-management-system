@@ -8,11 +8,21 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
 public class AdminManagementService {
+    private static final Set<String> FOUR_PAX_UNITS = Set.of(
+        "101", "102", "103",
+        "201", "202", "203",
+        "301", "302", "303",
+        "401", "402", "403"
+    );
+
     private final UnitRepository unitRepository;
     private final LeaseRepository leaseRepository;
     private final UserRepository userRepository;
@@ -28,6 +38,12 @@ public class AdminManagementService {
         this.leaseRepository = leaseRepository;
         this.userRepository = userRepository;
         this.billRepository = billRepository;
+    }
+
+    public static int maxCapacityFor(String unitNumber) {
+        if (unitNumber == null) return 1;
+        String digits = unitNumber.replaceAll("[^0-9]", "");
+        return FOUR_PAX_UNITS.contains(digits) ? 4 : 1;
     }
 
     public List<UnitResponse> listUnits() {
@@ -64,11 +80,24 @@ public class AdminManagementService {
         }
         Unit unit = unitRepository.findById(req.unitId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unit not found"));
-        if (leaseRepository.existsByUnit_IdAndActiveTrue(unit.getId())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Unit already has an active lease");
+
+        List<Lease> activeInUnit = leaseRepository.findAll().stream()
+            .filter(l -> l.isActive() && l.getUnit() != null && Objects.equals(l.getUnit().getId(), unit.getId()))
+            .toList();
+
+        boolean alreadyInUnit = activeInUnit.stream()
+            .anyMatch(l -> l.getTenant() != null && Objects.equals(l.getTenant().getId(), tenant.getId()));
+        if (alreadyInUnit) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Tenant is already assigned to this unit");
         }
 
-        unit.setStatus("OCCUPIED");
+        int maxCap = maxCapacityFor(unit.getUnitNumber());
+        if (activeInUnit.size() >= maxCap) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Unit is already full (" + maxCap + "/" + maxCap + ")");
+        }
+
+        int newCount = activeInUnit.size() + 1;
+        unit.setStatus(newCount >= maxCap ? "OCCUPIED" : "AVAILABLE");
         unitRepository.save(unit);
 
         Lease lease = new Lease();

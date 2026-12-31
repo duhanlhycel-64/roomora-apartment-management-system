@@ -138,16 +138,18 @@
     .side.collapsed .nav-btn{justify-content:center;padding:11px 0;position:relative}
     .side.collapsed .nav-lbl{display:none}
     .side.collapsed .pill-count{
-      position:absolute;top:5px;right:6px;padding:1px 5px;font-size:9.5px;
-      background:var(--gold);color:var(--navy)
+      position:absolute;top:4px;right:4px;padding:1px 5px;font-size:9px;
+      line-height:1.2;border-radius:999px;background:var(--gold);color:var(--navy)
     }
     .side.collapsed .nav-btn.active .pill-count{background:var(--navy);color:#fff}
     .side.collapsed #logoutBtn .nav-lbl{display:none}
 
     /* ================= MAIN CONTENT ================= */
-    .main{flex:1;padding:24px 28px;max-width:1280px;min-width:0}
+    .main{
+      flex:1;min-width:0;width:100%;max-width:1320px;margin:0 auto;padding:26px 32px
+    }
     .topbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+    .card{width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
     .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
     .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
     .stat .k{font-size:12px;color:var(--muted);font-weight:600}
@@ -190,60 +192,24 @@
 
     .table-wrap{overflow-x:auto}
     table{width:100%;border-collapse:collapse}
-    th,td{padding:11px 10px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13.5px;vertical-align:middle}
+    th,td{padding:13px 14px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13.5px;vertical-align:middle;white-space:nowrap}
+    td:nth-child(3),th:nth-child(3){white-space:normal}
     th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
     .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800}
     .PAID,.APPROVED,.AVAILABLE,.RESOLVED{background:var(--ok);color:var(--okT)}
     .UNPAID,.PENDING,.PENDING_APPROVAL,.PENDING_CONFIRMATION,.OPEN{background:var(--warn);color:var(--warnT)}
     .DISAPPROVED,.REJECTED{background:var(--err);color:var(--errT)}
     .OCCUPIED,.RENTED,.CASH,.GCASH,.MAYA{background:var(--info);color:var(--infoT)}
+    .NOT_POSTED{background:#e2e8f0;color:#475569}
     .floor-subtotal td{background:#f8fafc;font-weight:700;color:var(--navy)}
 
     .toast{position:fixed;right:20px;bottom:20px;max-width:360px;padding:13px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 12px 30px rgba(15,23,42,.22);z-index:99}
     .toast.ok{background:var(--navy);color:#fff;border-left:5px solid var(--gold)}
     .toast.err{background:#991b1b;color:#fff}
-    /* Centered & balanced main canvas when sidebar is minimized */
-.main {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 26px 32px;
-}
 
-/* Clean pill badge inside collapsed sidebar */
-.side.collapsed .pill-count {
-  top: 4px;
-  right: 4px;
-  padding: 1px 5px;
-  font-size: 9px;
-  line-height: 1.2;
-  border-radius: 999px;
-}
-
-/* Better breathing room inside cards & tables */
-.card {
-  width: 100%;
-  border-radius: 16px;
-  padding: 22px 24px;
-}
-
-th, td {
-  padding: 13px 14px;
-  white-space: nowrap;
-}
-
-td:nth-child(3), th:nth-child(3) {
-  white-space: normal;
-}
-
-@media (max-width: 900px) {
-  .main {
-    padding: 18px 16px;
-  }
-}
-
+    @media (max-width: 900px){
+      .main{padding:18px 16px}
+    }
   </style>
 </head>
 <body>
@@ -270,7 +236,7 @@ td:nth-child(3), th:nth-child(3) {
           <div class="title">Log in</div>
           <div class="subtitle">Access your Roomora tenant or admin portal</div>
           <form class="flip-card__form" id="loginForm">
-            <input class="flip-card__input" id="loginEmail" name="email" placeholder="Roomora Email (e.g. resma@roomora.ph)" type="email" required>
+            <input class="flip-card__input" id="loginEmail" name="email" placeholder="Roomora Email" type="email" required>
             <input class="flip-card__input" id="loginPass" name="password" placeholder="Password" type="password" required>
             <button class="flip-card__btn" type="submit">Let's go!</button>
           </form>
@@ -280,11 +246,11 @@ td:nth-child(3), th:nth-child(3) {
         <div class="flip-card__back">
           <div class="title">Sign up</div>
           <form class="flip-card__form" id="signupForm" autocomplete="off">
-            <input class="flip-card__input" id="regName" name="tenant_fullname" placeholder="Full Name (e.g. Gelo Resma)" type="text" autocomplete="off" required>
+            <input class="flip-card__input" id="regName" name="tenant_fullname" placeholder="Full Name (e.g. Juan Dela Cruz)" type="text" autocomplete="off" required>
             <div class="format-hint">
               Auto-username: <code>&lt;surname&gt;@roomora.ph</code> (updates once you pick a unit)
             </div>
-            <input class="flip-card__input" id="regEmail" name="tenant_reg_email" placeholder="resma@roomora.ph" type="email" autocomplete="off" required>
+            <input class="flip-card__input" id="regEmail" name="tenant_reg_email" placeholder="delacruz@roomora.ph" type="email" autocomplete="off" required>
             <input class="flip-card__input" id="regPhone" name="tenant_phone" placeholder="Mobile Number" type="tel" autocomplete="off" required>
             <input class="flip-card__input" id="regPass" name="tenant_new_pass" placeholder="Password (min. 6 chars)" type="password" minlength="6" autocomplete="new-password" required>
             <button class="flip-card__btn" type="submit">Confirm!</button>
@@ -395,8 +361,8 @@ td:nth-child(3), th:nth-child(3) {
         <div class="card hidden" id="adminFloorTenantsCard">
           <div class="row" style="justify-content:space-between;margin-bottom:10px">
             <div>
-              <h3 style="margin:0">Active Tenants by Floor (1F – 4F)</h3>
-              <div style="font-size:12.5px;color:var(--muted)">Per-unit occupancy & Roomora usernames (rates are shown under Payments)</div>
+              <h3 style="margin:0">All Apartment Units & Tenants by Floor (1F – 4F)</h3>
+              <div style="font-size:12.5px;color:var(--muted)">Complete unit directory, active Roomora usernames, signup mobile numbers, and room status</div>
             </div>
             <span class="badge OCCUPIED" id="adminTotalPaxBadge">0 active</span>
           </div>
@@ -406,7 +372,8 @@ td:nth-child(3), th:nth-child(3) {
                 <tr>
                   <th>Floor</th>
                   <th>Unit</th>
-                  <th>Tenant Username</th>
+                  <th>Active Tenant Email(s)</th>
+                  <th>Phone Number(s)</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -548,25 +515,27 @@ td:nth-child(3), th:nth-child(3) {
   <script>
     let authHeader = null, currentPass = "", me = null, activeCat = "ALL", pickedUnit = null, latestAnns = [];
     const NEW_TENANT_RATE = 3500;
+    const FOUR_PAX_SET = new Set(["101","102","103","201","202","203","301","302","303","401","402","403"]);
+    const TWO_BR_SET = new Set(["304","305","306","404","405","406"]);
     const php = n => "₱" + Number(n || 0).toLocaleString("en-PH", {minimumFractionDigits:2, maximumFractionDigits:2});
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
     const FLOOR_ROOMS = {
       "1": [
-        {no:"101", label:"Unit 101 · 4-Pax"}, {no:"102", label:"Unit 102 · 4-Pax"}, {no:"103", label:"Unit 103 · 4-Pax"},
-        {no:"104", label:"Unit 104 · Studio"}, {no:"105", label:"Unit 105 · Studio"}, {no:"106", label:"Unit 106 · Studio"}
+        {no:"101", label:"Unit 101 · 4-Pax", type:"4-Pax"}, {no:"102", label:"Unit 102 · 4-Pax", type:"4-Pax"}, {no:"103", label:"Unit 103 · 4-Pax", type:"4-Pax"},
+        {no:"104", label:"Unit 104 · Studio", type:"Studio Type"}, {no:"105", label:"Unit 105 · Studio", type:"Studio Type"}, {no:"106", label:"Unit 106 · Studio", type:"Studio Type"}
       ],
       "2": [
-        {no:"201", label:"Unit 201 · 4-Pax"}, {no:"202", label:"Unit 202 · 4-Pax"}, {no:"203", label:"Unit 203 · 4-Pax"},
-        {no:"204", label:"Unit 204 · Studio"}, {no:"205", label:"Unit 205 · Studio"}, {no:"206", label:"Unit 206 · Studio"}
+        {no:"201", label:"Unit 201 · 4-Pax", type:"4-Pax"}, {no:"202", label:"Unit 202 · 4-Pax", type:"4-Pax"}, {no:"203", label:"Unit 203 · 4-Pax", type:"4-Pax"},
+        {no:"204", label:"Unit 204 · Studio", type:"Studio Type"}, {no:"205", label:"Unit 205 · Studio", type:"Studio Type"}, {no:"206", label:"Unit 206 · Studio", type:"Studio Type"}
       ],
       "3": [
-        {no:"301", label:"Unit 301 · 4-Pax"}, {no:"302", label:"Unit 302 · 4-Pax"}, {no:"303", label:"Unit 303 · 4-Pax"},
-        {no:"304", label:"Unit 304 · 2-BR"}, {no:"305", label:"Unit 305 · 2-BR"}, {no:"306", label:"Unit 306 · 2-BR"}
+        {no:"301", label:"Unit 301 · 4-Pax", type:"4-Pax"}, {no:"302", label:"Unit 302 · 4-Pax", type:"4-Pax"}, {no:"303", label:"Unit 303 · 4-Pax", type:"4-Pax"},
+        {no:"304", label:"Unit 304 · 2-BR", type:"2-Bedroom"}, {no:"305", label:"Unit 305 · 2-BR", type:"2-Bedroom"}, {no:"306", label:"Unit 306 · 2-BR", type:"2-Bedroom"}
       ],
       "4": [
-        {no:"401", label:"Unit 401 · 4-Pax"}, {no:"402", label:"Unit 402 · 4-Pax"}, {no:"403", label:"Unit 403 · 4-Pax"},
-        {no:"404", label:"Unit 404 · 2-BR"}, {no:"405", label:"Unit 405 · 2-BR"}, {no:"406", label:"Unit 406 · 2-BR"}
+        {no:"401", label:"Unit 401 · 4-Pax", type:"4-Pax"}, {no:"402", label:"Unit 402 · 4-Pax", type:"4-Pax"}, {no:"403", label:"Unit 403 · 4-Pax", type:"4-Pax"},
+        {no:"404", label:"Unit 404 · 2-BR", type:"2-Bedroom"}, {no:"405", label:"Unit 405 · 2-BR", type:"2-Bedroom"}, {no:"406", label:"Unit 406 · 2-BR", type:"2-Bedroom"}
       ]
     };
 
@@ -599,7 +568,6 @@ td:nth-child(3), th:nth-child(3) {
       return data;
     }
 
-    // SIDEBAR MINIMIZE / EXPAND
     function applySidebarState(collapsed){
       appSidebar.classList.toggle("collapsed", collapsed);
       toggleSidebarBtn.textContent = collapsed ? "»" : "☰";
@@ -608,7 +576,6 @@ td:nth-child(3), th:nth-child(3) {
     applySidebarState(localStorage.getItem("roomora_side_collapsed") === "1");
     toggleSidebarBtn.onclick = () => applySidebarState(!appSidebar.classList.contains("collapsed"));
 
-    // 3D FLIP-CARD AUTH TOGGLE
     function setAuthFlip(isSignup){
       authFlipToggle.checked = isSignup;
       flipCardInner.classList.toggle("flipped", isSignup);
@@ -634,6 +601,14 @@ td:nth-child(3), th:nth-child(3) {
       return digits ? digits[0] : "1";
     }
 
+    function inferCapacity(unitNumber, explicitMax){
+      if(explicitMax != null && Number(explicitMax) > 0) return Number(explicitMax);
+      const digits = String(unitNumber || "").replace(/[^0-9]/g, "");
+      if(FOUR_PAX_SET.has(digits)) return 4;
+      if(TWO_BR_SET.has(digits)) return 2;
+      return 1;
+    }
+
     function updateAnnComposerState(){
       const isRoomNotice = annCat.value === "ROOM_NOTICE";
       annUnitSelect.classList.toggle("hidden", !isRoomNotice);
@@ -648,7 +623,7 @@ td:nth-child(3), th:nth-child(3) {
           const email = l.tenantEmail ?? l.tenant?.email ?? "";
           if (!uNo) return;
           if (!tenantsByUnit.has(uNo)) tenantsByUnit.set(uNo, []);
-          if (email) tenantsByUnit.get(uNo).push(email);
+          if (email && !tenantsByUnit.get(uNo).includes(email)) tenantsByUnit.get(uNo).push(email);
         }
       });
 
@@ -667,52 +642,145 @@ td:nth-child(3), th:nth-child(3) {
       updateAnnComposerState();
     }
 
-    function renderAdminFloorTenants(units = [], leases = [], bills = []){
+    function renderAdminFloorTenants(units = [], leases = [], bills = [], catalog = [], allUsers = []){
       const floorNames = {"1":"1st Floor","2":"2nd Floor","3":"3rd Floor","4":"4th Floor"};
-      const activeLeases = Array.isArray(leases) ? leases.filter(l => l && (l.active === undefined || l.active === true)) : [];
-      const unitMap = new Map((units || []).map(u => [String(u.unitNumber), u]));
+      const unitMeta = new Map();
 
-      let entries = activeLeases.map(l => {
-        const unitNum = String(l.unitNumber ?? l.unit?.unitNumber ?? "");
-        const u = unitMap.get(unitNum);
-        return {
-          floor: String(l.floor ?? u?.floor ?? inferFloor(unitNum)),
-          unitNumber: unitNum || "—",
-          tenantEmail: l.tenantEmail ?? l.tenant?.email ?? "—",
-          status: "OCCUPIED"
-        };
+      // 1. Pre-populate ALL 24 apartment units (1F–4F) even before admin adds them
+      ["1","2","3","4"].forEach(fl => {
+        (FLOOR_ROOMS[fl] || []).forEach(r => {
+          unitMeta.set(r.no, {
+            floor: fl,
+            unitNumber: r.no,
+            roomType: r.type,
+            maxSlots: inferCapacity(r.no),
+            status: "NOT_POSTED",
+            isPosted: false
+          });
+        });
       });
 
-      if(!entries.length){
-        entries = (units || [])
-          .filter(u => u.status === "OCCUPIED" || Number(u.remainingSlots ?? 1) === 0)
-          .map(u => {
-            const billMatch = (bills || []).find(b => String(b.unitNumber) === String(u.unitNumber));
-            return {
-              floor: String(u.floor ?? inferFloor(u.unitNumber)),
-              unitNumber: String(u.unitNumber),
-              tenantEmail: billMatch?.tenantEmail || "—",
-              status: "OCCUPIED"
-            };
+      // 2. Mark units that have already been posted in Admin Units / Catalog
+      [...(units || []), ...(catalog || [])].forEach(u => {
+        const uNo = String(u.unitNumber || "").trim();
+        if(!uNo) return;
+        const prev = unitMeta.get(uNo) || {};
+        unitMeta.set(uNo, {
+          floor: String(u.floor ?? prev.floor ?? inferFloor(uNo)),
+          unitNumber: uNo,
+          roomType: u.roomType || prev.roomType || (FOUR_PAX_SET.has(uNo.replace(/[^0-9]/g, "")) ? "4-Pax" : ""),
+          maxSlots: inferCapacity(uNo, u.maxSlots ?? prev.maxSlots),
+          status: u.status || prev.status || "AVAILABLE",
+          isPosted: true
+        });
+      });
+
+      // 3. Map tenant email -> signup phone number
+      const phoneByEmail = new Map();
+      (allUsers || []).forEach(u => {
+        const em = String(u.email || "").trim().toLowerCase();
+        if(em && u.phone) phoneByEmail.set(em, String(u.phone).trim());
+      });
+      (leases || []).forEach(l => {
+        const em = String(l.tenantEmail ?? l.tenant?.email ?? "").trim().toLowerCase();
+        const ph = l.tenantPhone ?? l.tenant?.phone ?? l.phone;
+        if(em && ph && !phoneByEmail.has(em)) phoneByEmail.set(em, String(ph).trim());
+      });
+
+      // 4. Group ALL active tenant emails per unit
+      const tenantsByUnit = new Map();
+      const addTenant = (uNo, email, floorHint) => {
+        const cleanUnit = String(uNo || "").trim();
+        const cleanEmail = String(email || "").trim().toLowerCase();
+        if(!cleanUnit || !cleanEmail || cleanEmail === "admin@ams.local") return;
+        if(!unitMeta.has(cleanUnit)){
+          unitMeta.set(cleanUnit, {
+            floor: String(floorHint || inferFloor(cleanUnit)),
+            unitNumber: cleanUnit,
+            roomType: FOUR_PAX_SET.has(cleanUnit.replace(/[^0-9]/g, "")) ? "4-Pax" : "",
+            maxSlots: inferCapacity(cleanUnit),
+            status: "OCCUPIED",
+            isPosted: true
           });
-      }
+        } else {
+          unitMeta.get(cleanUnit).isPosted = true;
+        }
+        if(!tenantsByUnit.has(cleanUnit)) tenantsByUnit.set(cleanUnit, new Set());
+        tenantsByUnit.get(cleanUnit).add(cleanEmail);
+      };
+
+      (leases || []).forEach(l => {
+        if(l && (l.active === undefined || l.active === true)){
+          addTenant(l.unitNumber ?? l.unit?.unitNumber, l.tenantEmail ?? l.tenant?.email, l.floor);
+        }
+      });
+
+      (allUsers || []).forEach(u => {
+        if(u && (!u.accountStatus || u.accountStatus === "APPROVED")){
+          const m = String(u.email || "").match(/^f([1-4])-u(\d+)\./i);
+          const uNo = u.unitNumber || (m ? m[2] : "");
+          if(uNo) addTenant(uNo, u.email, u.floor || (m ? m[1] : ""));
+        }
+      });
+
+      (bills || []).forEach(b => {
+        const uNo = String(b.unitNumber || "").trim();
+        if(uNo) addTenant(uNo, b.tenantEmail, b.floor);
+      });
+
+      let totalActive = 0;
 
       adminFloorTenantsBody.innerHTML = ["1","2","3","4"].map(fl => {
-        const flEntries = entries.filter(e => String(e.floor) === fl);
-        const header = `<tr class="floor-subtotal"><td colspan="4">${floorNames[fl]} (${flEntries.length} active)</td></tr>`;
-        if(!flEntries.length){
-          return header + `<tr><td><strong>${fl}F</strong></td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">No active tenant</td><td><span class="badge AVAILABLE">VACANT</span></td></tr>`;
-        }
-        return header + flEntries.map(item => `
-          <tr>
-            <td><strong>${fl}F</strong></td>
-            <td><strong>Unit ${esc(item.unitNumber)}</strong></td>
-            <td style="color:#1d4ed8;font-weight:600">${esc(item.tenantEmail)}</td>
-            <td><span class="badge OCCUPIED">${esc(item.status)}</span></td>
-          </tr>`).join("");
+        const unitsOnFloor = [...unitMeta.values()]
+          .filter(u => String(u.floor) === fl)
+          .sort((a, b) => a.unitNumber.localeCompare(b.unitNumber));
+
+        const floorPax = unitsOnFloor.reduce((sum, u) => sum + (tenantsByUnit.get(u.unitNumber)?.size || 0), 0);
+        totalActive += floorPax;
+
+        const header = `<tr class="floor-subtotal"><td colspan="5">${floorNames[fl]} (${floorPax} active)</td></tr>`;
+
+        return header + unitsOnFloor.map(u => {
+          const emails = [...(tenantsByUnit.get(u.unitNumber) || [])];
+          const count = emails.length;
+          const cap = Math.max(u.maxSlots || 1, count);
+
+          let badgeCls = "NOT_POSTED";
+          let badgeText = "NOT YET AVAILABLE";
+
+          if(count > 0){
+            badgeCls = "OCCUPIED";
+            badgeText = cap > 1 ? `${count}/${cap} OCCUPIED` : "OCCUPIED";
+          } else if(u.isPosted){
+            badgeCls = "AVAILABLE";
+            badgeText = "VACANT";
+          }
+
+          const emailListHtml = emails.length
+            ? emails.map(em => `<div style="color:#1d4ed8;font-weight:600;line-height:1.6">${esc(em)}</div>`).join("")
+            : `<span style="color:var(--muted)">—</span>`;
+
+          const phoneListHtml = emails.length
+            ? emails.map(em => {
+                const ph = phoneByEmail.get(em);
+                return ph
+                  ? `<div style="font-weight:600;color:var(--ink);line-height:1.6"><a href="tel:${esc(ph)}" style="color:inherit;text-decoration:none">${esc(ph)}</a></div>`
+                  : `<div style="color:var(--muted);line-height:1.6">—</div>`;
+              }).join("")
+            : `<span style="color:var(--muted)">—</span>`;
+
+          return `
+            <tr>
+              <td><strong>${fl}F</strong></td>
+              <td><strong>Unit ${esc(u.unitNumber)}</strong>${u.roomType ? `<div style="font-size:11.5px;color:var(--muted)">${esc(u.roomType)}</div>` : ""}</td>
+              <td>${emailListHtml}</td>
+              <td>${phoneListHtml}</td>
+              <td><span class="badge ${badgeCls}">${badgeText}</span></td>
+            </tr>`;
+        }).join("");
       }).join("");
 
-      adminTotalPaxBadge.textContent = `${entries.length} active`;
+      adminTotalPaxBadge.textContent = `${totalActive} active`;
     }
 
     function renderFloorMap(catalog){
@@ -872,8 +940,8 @@ td:nth-child(3), th:nth-child(3) {
         </tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted)">No leave requests.</td></tr>`;
     }
 
-    function renderAdminPanels(units, pendingUsers, leases, bills){
-      renderAdminFloorTenants(units, leases, bills);
+    function renderAdminPanels(units, pendingUsers, leases, bills, catalog, allUsers){
+      renderAdminFloorTenants(units, leases, bills, catalog, allUsers);
       syncOccupiedAnnUnits(units, leases);
 
       navPendingUsers.textContent = pendingUsers.length;
@@ -945,12 +1013,25 @@ td:nth-child(3), th:nth-child(3) {
       renderLeaveRequests(leaves);
 
       if(me.isAdmin){
-        const [units, pendingUsers, leases] = await Promise.all([
+        const [units, pendingUsers, leases, catalog, allUsers] = await Promise.all([
           api("/api/admin/units"),
           api("/api/admin/users/pending").catch(() => []),
-          api("/api/admin/leases/active").catch(() => [])
+          api("/api/admin/leases/active").catch(() => []),
+          api("/api/units/catalog").catch(() => []),
+          api("/api/admin/users").catch(() => [])
         ]);
-        renderAdminPanels(units, pendingUsers, leases, bills);
+        renderAdminPanels(units, pendingUsers, leases, bills, catalog, allUsers);
+
+        // 1-time-per-month lock on Flag Monthly Bills button
+        const now = new Date();
+        const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+        const activeEmails = new Set((leases || []).map(l => String(l.tenantEmail || "").toLowerCase()).filter(Boolean));
+        const flaggedEmailsThisMonth = new Set(
+          (bills || []).filter(b => String(b.dueDate || "").startsWith(ym)).map(b => String(b.tenantEmail || "").toLowerCase())
+        );
+        const alreadyFlagged = activeEmails.size > 0 && [...activeEmails].every(em => flaggedEmailsThisMonth.has(em));
+        trigger15thBtn.disabled = alreadyFlagged;
+        trigger15thBtn.textContent = alreadyFlagged ? `Flagged (${ym})` : "Flag Monthly Bills";
       }
     }
 
@@ -999,7 +1080,6 @@ td:nth-child(3), th:nth-child(3) {
     refreshBtn.onclick = async () => { try { await loadApp(); toast("Refreshed."); } catch(e){ toast(e.message, true); } };
     document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
-    // UNIT PICKER & BILLS EVENTS
     floorMapContainer.onclick = e => {
       const btn = e.target.closest("[data-pick-unit]");
       if(!btn || !window.__catalog) return;
@@ -1052,7 +1132,6 @@ td:nth-child(3), th:nth-child(3) {
       catch(e){ toast(e.message, true); }
     };
 
-    // ANNOUNCEMENTS EVENTS
     annCat.onchange = updateAnnComposerState;
     document.querySelectorAll("[data-cat]").forEach(b => b.onclick = async () => { activeCat = b.dataset.cat; await loadApp(); });
     annSearch.oninput = () => renderAnnouncements(latestAnns);
@@ -1080,7 +1159,6 @@ td:nth-child(3), th:nth-child(3) {
       catch(err){ toast(err.message, true); }
     };
 
-    // COMPLAINTS & LEAVE EVENTS
     submitCompBtn.onclick = async () => {
       try {
         await api("/api/complaints", {
@@ -1129,7 +1207,6 @@ td:nth-child(3), th:nth-child(3) {
       } catch(err){ toast(err.message, true); }
     };
 
-    // ADMIN UNITS & APPROVALS EVENTS
     pendingUsersBody.onclick = async e => {
       const btn = e.target.closest("[data-decide-user]");
       if(!btn) return;
